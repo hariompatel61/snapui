@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapUI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📸</div>
+      <span class="logo-text">SnapUI</span>
+      <span class="logo-badge">PRO</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="openDashboard" title="Open Dashboard">⚡</button>
+      <button class="icon-btn" id="openSettings" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ── Tab Bar ───────────────────────────────────────────── -->
+  <div class="tab-bar">
+    <div class="tab active" data-tab="screenshot">
+      <span class="tab-icon">📷</span>
+      Capture
+    </div>
+    <div class="tab" data-tab="record">
+      <span class="tab-icon">🎥</span>
+      Record
+    </div>
+    <div class="tab" data-tab="annotate">
+      <span class="tab-icon">✏️</span>
+      Annotate
+    </div>
+    <div class="tab" data-tab="xpath">
+      <span class="tab-icon">🔍</span>
+      XPath
+    </div>
+    <div class="tab" data-tab="bug">
+      <span class="tab-icon">🤖</span>
+      Bug AI
+    </div>
+  </div>
+
+  <!-- ── Content ───────────────────────────────────────────── -->
+  <div class="content">
+
+    <!-- Screenshot Panel -->
+    <div class="panel active" id="panel-screenshot">
+      <div class="preview-area" id="screenshotPreview">
+        <div class="preview-placeholder">
+          <div class="ph-icon">🖼️</div>
+          <p>Click "Capture" to take a screenshot<br>of the current tab</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="captureBtn">
+        📸 Capture Screenshot
+      </button>
+
+      <div class="btn-row" id="screenshotActions" style="display:none">
+        <button class="btn-secondary btn-success" id="uploadBtn">☁️ Upload</button>
+        <button class="btn-secondary" id="downloadBtn">⬇️ Download</button>
+        <button class="btn-secondary" id="copyImgBtn">📋 Copy</button>
+        <button class="btn-secondary" id="annotateFromScreenBtn">✏️ Edit</button>
+      </div>
+
+      <div class="url-result" id="uploadResult">
+        <div class="url-box">
+          <span class="url-text" id="uploadUrl"></span>
+          <button class="copy-btn" id="copyUrlBtn" title="Copy URL">📋</button>
+        </div>
+        <button class="btn-secondary btn-success" id="openUrlBtn">🌐 Open Link</button>
+      </div>
+    </div>
+
+    <!-- Record Panel -->
+    <div class="panel" id="panel-record">
+      <div class="record-status">
+        <div class="record-dot" id="recordDot"></div>
+        <span class="record-timer" id="recordTimer">00:00</span>
+        <span class="record-label" id="recordLabel">Ready to record</span>
+      </div>
+
+      <div class="section-title">Recording Options</div>
+      <div class="btn-row" style="margin-bottom:10px">
+        <select class="form-select" id="recordSource">
+          <option value="tab">Current Tab</option>
+          <option value="screen">Full Screen</option>
+          <option value="window">Application Window</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" id="startRecordBtn">
+        🎥 Start Recording
+      </button>
+
+      <div class="btn-row" id="recordActions" style="display:none;margin-top:10px">
+        <button class="btn-secondary btn-danger" id="stopRecordBtn">⏹ Stop</button>
+        <button class="btn-secondary" id="pauseRecordBtn">⏸ Pause</button>
+      </div>
+
+      <div id="recordingDownload" style="display:none;margin-top:12px">
+        <button class="btn-primary" id="downloadRecordBtn">⬇️ Download WEBM</button>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn-secondary" id="uploadRecordBtn">☁️ Upload to Imgur</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Annotate Panel -->
+    <div class="panel" id="panel-annotate">
+      <div class="annotation-toolbar">
+        <button class="tool-btn active" data-tool="arrow">↗ Arrow</button>
+        <button class="tool-btn" data-tool="rect">▭ Rect</button>
+        <button class="tool-btn" data-tool="highlight">★ Highlight</button>
+        <button class="tool-btn" data-tool="text">T Text</button>
+        <button class="tool-btn" data-tool="blur">🌫 Blur</button>
+        <button class="tool-btn" data-tool="crop">✂️ Crop</button>
+        <button class="tool-btn" data-tool="select">↖ Select</button>
+      </div>
+
+      <div class="annotation-canvas-wrap">
+        <canvas id="annotationCanvas"></canvas>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn-secondary" id="undoBtn">↩ Undo</button>
+        <button class="btn-secondary" id="clearAnnotationBtn">🗑 Clear</button>
+        <button class="btn-secondary btn-success" id="saveAnnotationBtn">💾 Save</button>
+        <button class="btn-secondary" id="uploadAnnotationBtn">☁️ Upload</button>
+      </div>
+    </div>
+
+    <!-- XPath Panel -->
+    <div class="panel" id="panel-xpath">
+      <div class="xpath-info">
+        <p>💡 Right-click any element on the page to copy its XPath, or click the inspector below to pick an element.</p>
+      </div>
+
+      <button class="btn-primary" id="pickElementBtn">
+        🔍 Pick Element on Page
+      </button>
+
+      <div id="xpathResults" style="display:none">
+        <div class="xpath-label">Absolute XPath</div>
+        <div class="xpath-result" id="absoluteXpath">—</div>
+
+        <div class="xpath-label">Relative XPath</div>
+        <div class="xpath-result" id="relativeXpath">—</div>
+
+        <div class="xpath-label">CSS Selector</div>
+        <div class="xpath-result" id="cssSelector">—</div>
+
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn-secondary" id="copyAbsBtn">📋 Abs</button>
+          <button class="btn-secondary" id="copyRelBtn">📋 Rel</button>
+          <button class="btn-secondary" id="copyCssBtn">📋 CSS</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-title">Element Info</div>
+        <div class="info-row">
+          <span class="info-key">Tag</span>
+          <span class="info-val" id="elemTag">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">ID</span>
+          <span class="info-val" id="elemId">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Class</span>
+          <span class="info-val" id="elemClass">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Bug Report Panel -->
+    <div class="panel" id="panel-bug">
+      <div class="bug-form">
+        <div>
+          <label class="form-label">AI Provider</label>
+          <select class="form-select" id="aiProvider">
+            <option value="openai">ChatGPT (OpenAI)</option>
+            <option value="claude">Claude (Anthropic)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Bug Description / Context</label>
+          <textarea class="form-textarea" id="bugNote" rows="3" placeholder="Describe what you observed, e.g. 'Button doesn't submit form on mobile'..."></textarea>
+        </div>
+        <div>
+          <label class="form-label">Severity Hint</label>
+          <select class="form-select" id="bugSeverity">
+            <option value="auto">Auto-detect</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn-secondary" id="attachScreenBtn">📷 Attach Screenshot</button>
+        <button class="btn-primary" id="generateBugBtn" style="flex:2">
+          🤖 Generate Bug Report
+        </button>
+      </div>
+
+      <div class="bug-result" id="bugResult">
+        <h4>🐛 AI Bug Report</h4>
+        <div class="bug-result-body" id="bugResultBody"></div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn-secondary" id="copyReportBtn">📋 Copy</button>
+          <button class="btn-secondary btn-success" id="exportReportBtn">⬇️ Export</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Toast ─────────────────────────────────────────────── -->
+  <div class="toast" id="toast">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

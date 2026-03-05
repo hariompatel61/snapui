@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenshot Viewer – SnapUI</title>
+    <meta name="description"
+        content="View a shared screenshot captured with SnapUI – Screenshot, XPath & AI Bug Reporter." />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0d0f14;
+            --bg2: #161a23;
+            --card: #1e2330;
+            --accent: #6c63ff;
+            --accent2: #00d4aa;
+            --text: #e8eaf0;
+            --muted: #8b90a0;
+            --border: rgba(255, 255, 255, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Navbar ─────────────────────────────────────── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 0 16px rgba(108, 99, 255, 0.4);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 18px;
+            background: linear-gradient(135deg, #fff, var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .install-btn {
+            padding: 9px 20px;
+            background: linear-gradient(135deg, var(--accent), #a855f7);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.3);
+            transition: all 0.2s;
+        }
+
+        .install-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        /* ─── Main ───────────────────────────────────────── */
+        main {
+            flex: 1;
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* ─── Loading / Error ────────────────────────────── */
+        .state-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 60px;
+            text-align: center;
+        }
+
+        .state-box .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .state-box h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .state-box p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ─── Screenshot Card ────────────────────────────── */
+        .screenshot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .screenshot-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .screenshot-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .screenshot-meta {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 12px;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .meta-chip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .screenshot-image-wrap {
+            background: #000;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screenshot-image-wrap img {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* ─── Action Bar ─────────────────────────────────── */
+        .action-bar {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #a855f7);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: rgba(108, 99, 255, 0.4);
+            color: var(--accent);
+        }
+
+        .action-bar .spacer {
+            flex: 1;
+        }
+
+        /* ─── XPath Info ─────────────────────────────────── */
+        .xpath-section {
+            margin-top: 24px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .xpath-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .xpath-code {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            color: var(--accent2);
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        /* ─── CTA Banner ─────────────────────────────────── */
+        .cta {
+            margin-top: 40px;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.15), rgba(0, 212, 170, 0.1));
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .cta h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .cta p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-inline: auto;
+        }
+
+        .cta-features {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .cta-feature {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ─── Footer ─────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 20px auto;
+            }
+
+            .screenshot-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--card);
+            border: 1px solid rgba(108, 99, 255, 0.4);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 13px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a class="logo" href="/">
+            <div class="logo-icon">📸</div>
+            <span class="logo-text">SnapUI</span>
+        </a>
+        <a class="install-btn" href="https://chrome.google.com/webstore/detail/snapui" target="_blank">
+            ⚡ Add to Chrome – Free
+        </a>
+    </nav>
+
+    <main>
+        <div id="loading" class="state-box">
+            <div class="icon">⏳</div>
+            <h2>Loading screenshot…</h2>
+            <p>Please wait</p>
+        </div>
+
+        <div id="error" class="state-box" style="display:none">
+            <div class="icon">😕</div>
+            <h2>Screenshot not found</h2>
+            <p>This screenshot may have been deleted or the link is incorrect.</p>
+        </div>
+
+        <div id="content" style="display:none">
+            <div class="screenshot-card">
+                <div class="screenshot-header">
+                    <div>
+                        <div class="screenshot-title" id="screenshotTitle">Screenshot</div>
+                        <div class="screenshot-meta" style="margin-top:6px">
+                            <span class="meta-chip">📅 <span id="screenshotDate"></span></span>
+                            <span class="meta-chip">🌐 <span id="screenshotPage"></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="screenshot-image-wrap">
+                    <img id="screenshotImg" src="" alt="Screenshot" loading="lazy" />
+                </div>
+
+                <div class="action-bar">
+                    <a class="btn btn-primary" id="downloadBtn">⬇️ Download</a>
+                    <button class="btn btn-outline" id="copyLinkBtn">🔗 Copy Link</button>
+                    <button class="btn btn-outline" id="copyImgurBtn">📋 Copy Imgur URL</button>
+                    <span class="spacer"></span>
+                    <a class="btn btn-outline" id="openImgurBtn" target="_blank">🖼️ View on Imgur</a>
+                </div>
+            </div>
+
+            <div class="xpath-section" id="xpathSection" style="display:none">
+                <h3>🔍 XPath of Captured Element</h3>
+                <div class="xpath-code" id="xpathCode"></div>
+            </div>
+
+            <div class="cta">
+                <h3>📸 Capture Screenshots Like This</h3>
+                <p>SnapUI lets you capture, annotate, and share screenshots instantly — with AI-powered bug reports and
+                    XPath copy tools.</p>
+                <div class="cta-features">
+                    <span class="cta-feature">✅ Screenshot & Share</span>
+                    <span class="cta-feature">✅ XPath Picker</span>
+                    <span class="cta-feature">✅ AI Bug Reports</span>
+                    <span class="cta-feature">✅ Screen Recording</span>
+                </div>
+                <a class="install-btn" href="https://chrome.google.com/webstore/detail/snapui" target="_blank"
+                    style="display:inline-flex">
+                    ⚡ Install SnapUI Free → Chrome Web Store
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Shared via <a href="/">SnapUI</a> · <a href="/privacy">Privacy Policy</a></p>
+    </footer>
+
+    <div class="toast" id="toast">✅ <span id="toastMsg">Copied!</span></div>
+
+    <script>
+        // Parse screenshot data from URL
+        // This viewer works in two ways:
+        // 1. Direct Imgur URL: /v?url=https://i.imgur.com/abc123.jpg
+        // 2. With metadata: /v?url=...&title=...&page=...&xpath=...
+
+        const params = new URLSearchParams(window.location.search);
+        const imgUrl = params.get('url');
+        const title = params.get('title') || 'SnapUI Screenshot';
+        const page = params.get('page') || '';
+        const xpath = params.get('xpath') || '';
+        const date = params.get('date') ? new Date(params.get('date')) : new Date();
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        if (!imgUrl) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = '';
+        } else {
+            const img = document.getElementById('screenshotImg');
+            img.src = imgUrl;
+
+            img.onload = () => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = '';
+                document.getElementById('screenshotTitle').textContent = title;
+                document.getElementById('screenshotDate').textContent = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                document.getElementById('screenshotPage').textContent = page ? (page.length > 40 ? page.substring(0, 40) + '…' : page) : 'Unknown page';
+                document.title = title + ' – SnapUI';
+
+                if (xpath) {
+                    document.getElementById('xpathSection').style.display = '';
+                    document.getElementById('xpathCode').textContent = xpath;
+                }
+
+                document.getElementById('downloadBtn').href = imgUrl;
+                document.getElementById('downloadBtn').download = 'snapui-screenshot.jpg';
+
+                document.getElementById('openImgurBtn').href = imgUrl;
+                document.getElementById('copyImgurBtn').addEventListener('click', () => {
+                    navigator.clipboard.writeText(imgUrl).then(() => showToast('Imgur URL copied!'));
+                });
+                document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                    navigator.clipboard.writeText(window.location.href).then(() => showToast('Page link copied!'));
+                });
+            };
+
+            img.onerror = () => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = '';
+            };
+        }
+    </script>
+</body>
+
+</html>
